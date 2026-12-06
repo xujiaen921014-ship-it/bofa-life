@@ -433,6 +433,37 @@
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
       animation: fadeUp 0.2s ease-out;
+      flex-shrink: 0;
+      height: auto;
+      min-height: fit-content;
+      overflow: visible;
+    }
+
+    .card-navy {
+      background: linear-gradient(135deg, var(--bofa-navy) 0%, #103582 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .card-everyday {
+      background: linear-gradient(135deg, #FFF5F6 0%, #FFFFFF 100%);
+      border: 1.5px solid #FECDD3;
+      position: relative;
+      overflow: visible;
+      flex-shrink: 0;
+      height: auto;
+      min-height: fit-content;
+    }
+
+    .card-everyday::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--bofa-red);
+      border-radius: var(--radius-md) 0 0 var(--radius-md);
     }
 
     .card-navy {
@@ -818,12 +849,24 @@
     }
 
     /* ==========================================================================
-       Right Column: Strategy Alignment & Demo Control Panel (Desktop)
+       Mobile Floating Strategy Pill & Bottom Drawer (<= 960px)
        ========================================================================== */
-    .strategy-column {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+    .mobile-strategy-fab {
+      display: none;
+      position: fixed;
+      right: 14px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 45;
+      background: var(--bofa-navy);
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(1, 33, 105, 0.32);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      align-items: center;
+      gap: 5px;
     }
 
     .panel-box {
@@ -990,9 +1033,9 @@
     }
 
     /* ==========================================================================
-       Mobile Responsive (< 960px): Native Full-Screen QR Code Experience
+       Mobile Responsive (<= 960px): Native Full-Screen QR Code Experience
        ========================================================================== */
-    @media (max-width: 959px) {
+    @media (max-width: 960px) {
       .desktop-topbar,
       .strategy-column,
       .desktop-hint,
@@ -1001,8 +1044,12 @@
         display: none !important;
       }
 
-      body {
+      html, body {
         background: var(--bofa-bg);
+        min-height: 100dvh;
+        height: auto;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
       }
 
       .workspace {
@@ -1022,8 +1069,43 @@
 
       .phone-screen {
         border-radius: 0;
-        height: 100dvh;
-        min-height: 100vh;
+        min-height: 100dvh;
+        height: auto;
+        overflow: visible;
+      }
+
+      .app-header {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+
+      .app-body {
+        flex: none;
+        overflow: visible;
+        padding: 14px 14px 140px;
+      }
+
+      .app-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
+        box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+      }
+
+      .push-banner {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+      }
+
+      .app-toast {
+        position: fixed;
+        bottom: calc(82px + env(safe-area-inset-bottom));
       }
 
       .mobile-strategy-fab {
@@ -2093,6 +2175,9 @@
 
       const body = document.getElementById('app-body');
       body.scrollTop = 0;
+      if (window.innerWidth <= 960) {
+        window.scrollTo(0, 0);
+      }
 
       if (state.tab === 'accounts') body.innerHTML = renderAccountsTab();
       else if (state.tab === 'credit') body.innerHTML = renderCreditTab();
