@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BofA Life App 互動模擬器｜Turn Everyday Banking into Lifelong Value</title>
+  <style>
+    /* ==========================================================================
+       Design Tokens — Bank of America Official Palette (Zero External CDNs)
+       ========================================================================== */
+    :root {
+      --bofa-navy: #012169;
+      --bofa-navy-dark: #001545;
+      --bofa-navy-light: #1a3b8c;
+      --bofa-red: #E31837;
+      --bofa-red-dark: #c0122c;
+      --bofa-bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --amber: #B45309;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 2px 10px rgba(1, 33, 105, 0.06);
+      --shadow-phone: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #E9EEF5;
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ==========================================================================
+       Desktop Top Control Bar (>= 960px)
+       ========================================================================== */
+    .desktop-topbar {
+      background: var(--bofa-navy);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #BFDBFE;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .age-pill-top {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .util-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .util-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .util-btn.active-toggle {
+      background: var(--bofa-red);
+      border-color: var(--bofa-red);
+    }
+
+    /* ==========================================================================
+       Main Workspace Layout (Desktop 2-Column)
+       ========================================================================== */
+    .workspace {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 26px 24px 40px;
+      display: grid;
+      grid-template-columns: 410px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    body.phone-only-mode .workspace {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+
+    body.phone-only-mode .strategy-column {
+      display: none;
+    }
+
+    /* ==========================================================================
+       Realistic Smartphone Mockup (Desktop)
+       ========================================================================== */
+    .phone-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .iphone-frame {
+      width: 100%;
+      max-width: 392px;
+      background: #0F172A;
+      border-radius: 48px;
+      padding: 12px;
+      box-shadow: var(--shadow-phone);
+      border: 4px solid #1E293B;
+      position: relative;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 106px;
+      height: 24px;
+      background: #000;
+      border-radius: 999px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+    }
+
+    .island-cam {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1E293B;
+      border: 1px solid #334155;
+    }
+
+    .phone-screen {
+      background: var(--bofa-bg);
+      border-radius: 38px;
+      height: 760px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .desktop-hint {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       Realistic Push Notification Banner (Slides Down Inside Phone)
+       ========================================================================== */
+    .push-banner {
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(1, 33, 105, 0.12);
+      z-index: 55;
+      transform: translateY(-140%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .push-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .push-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .push-app-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--bofa-navy);
+    }
+
+    .push-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--bofa-navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .push-close {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .push-close:hover {
+      background: #F1F5F9;
+    }
+
+    .push-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .push-body {
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .push-cta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--bofa-red);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ==========================================================================
+       Inside Unified BofA Mobile Banking App
+       ========================================================================== */
+    .ios-statusbar {
+      background: var(--bofa-navy);
+      color: #fff;
+      padding: 12px 24px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-header {
+      background: var(--bofa-navy);
+      color: #fff;
+      padding: 6px 16px 14px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(1, 33, 105, 0.18);
+    }
+
+    .app-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bofa-wordmark {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .life-tag {
+      background: var(--bofa-red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-mini-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .header-mini-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .app-header-sub {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #DBEAFE;
+    }
+
+    .app-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .app-body::-webkit-scrollbar {
+      width: 4px;
+    }
+    .app-body::-webkit-scrollbar-thumb {
+      background: rgba(1, 33, 105, 0.18);
+      border-radius: 999px;
+    }
+
+    /* Cards & Components */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    .card-navy {
+      background: linear-gradient(135deg, var(--bofa-navy) 0%, #103582 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .card-everyday {
+      background: linear-gradient(135deg, #FFF5F6 0%, #FFFFFF 100%);
+      border: 1.5px solid #FECDD3;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-everyday::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--bofa-red);
+    }
+
+    .card-success {
+      background: var(--success-bg);
+      border: 1px solid #A7F3D0;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-red { background: var(--bofa-red); color: #fff; }
+    .badge-red-soft { background: #FEE2E2; color: var(--bofa-red); }
+    .badge-navy { background: var(--bofa-navy); color: #fff; }
+    .badge-navy-soft { background: #EFF6FF; color: var(--bofa-navy); }
+    .badge-green { background: #D1FAE5; color: #065F46; }
+    .badge-amber { background: #FEF3C7; color: #92400E; }
+
+    .amount-lg {
+      font-size: 23px;
+      font-weight: 800;
+      color: var(--bofa-navy);
+      letter-spacing: -0.4px;
+    }
+
+    .card-navy .amount-lg {
+      color: #fff;
+    }
+
+    .title-sm {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--bofa-navy);
+    }
+
+    .card-navy .title-sm {
+      color: #fff;
+    }
+
+    .text-xs {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .card-navy .text-xs {
+      color: #DBEAFE;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary { background: var(--bofa-navy); color: #fff; }
+    .btn-primary:hover { background: var(--bofa-navy-dark); }
+
+    .btn-red { background: var(--bofa-red); color: #fff; }
+    .btn-red:hover { background: var(--bofa-red-dark); }
+
+    .btn-outline { background: #fff; color: var(--bofa-navy); border: 1.5px solid #CBD5E1; }
+    .btn-outline:hover { border-color: var(--bofa-navy); }
+
+    .btn-success { background: var(--success); color: #fff; }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* Credit Card Visual */
+    .cc-visual {
+      background: linear-gradient(135deg, #B91C1C 0%, #E31837 55%, #012169 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 22px rgba(227, 24, 55, 0.22);
+    }
+
+    .cc-chip {
+      width: 34px;
+      height: 24px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, #FDE68A, #D97706);
+      margin: 12px 0;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--bofa-navy), #2563EB);
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.red { background: linear-gradient(90deg, #F59E0B, var(--bofa-red)); }
+    .progress-fill.green { background: var(--success); }
+
+    /* Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bofa-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .chip.selected {
+      background: #EFF6FF;
+      color: var(--bofa-navy);
+      border-color: var(--bofa-navy);
+    }
+
+    /* Slider */
+    .aum-slider {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      outline: none;
+      margin: 10px 0 6px;
+    }
+
+    .aum-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bofa-red);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    .aum-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bofa-red);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* Form Controls */
+    .form-select, .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bofa-bg);
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .form-select:focus, .form-input:focus {
+      border-color: var(--bofa-navy);
+      background: #fff;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .disclaimer {
+      font-size: 10.5px;
+      color: #64748B;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 9px 10px;
+      line-height: 1.5;
+    }
+
+    .amber-tag-inline {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Rewards Benefits Grid & Tier Table */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .benefit-pill {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .benefit-pill-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .benefit-pill-val {
+      font-size: 11.5px;
+      color: var(--bofa-navy);
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .tier-table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      text-align: left;
+      min-width: 320px;
+    }
+
+    .tier-table th, .tier-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+
+    .tier-table th {
+      background: var(--bofa-navy);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .tier-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tier-table tr.current-tier-row {
+      background: #EFF6FF;
+    }
+
+    .tier-table tr.current-tier-row td:first-child {
+      color: var(--bofa-red);
+      font-weight: 800;
+    }
+
+    /* Bottom Navigation Bar (Unified 4 Tabs) */
+    .app-bottom-nav {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      color: #64748B;
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--bofa-red);
+      background: #FFF1F2;
+    }
+
+    /* In-App Toast */
+    .app-toast {
+      position: absolute;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .app-toast.show {
+      display: flex;
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    /* ==========================================================================
+       Right Column: Strategy Alignment & Demo Control Panel (Desktop)
+       ========================================================================== */
+    .strategy-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-box {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--bofa-navy);
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .active-note-box {
+      background: var(--bofa-bg);
+      border-left: 4px solid var(--bofa-red);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .strat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 15px;
+      border: 2px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .strat-card.highlighted {
+      border-color: var(--bofa-navy);
+      background: #F5F8FF;
+      box-shadow: 0 6px 18px rgba(1, 33, 105, 0.1);
+    }
+
+    .strat-card.dimmed {
+      opacity: 0.58;
+    }
+
+    .strat-card h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--bofa-navy);
+      margin: 6px 0 4px;
+    }
+
+    .strat-card p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       Modals (Age Input Modal & Action Detail Modal)
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 33, 105, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      animation: fadeUp 0.22s ease-out;
+    }
+
+    /* ==========================================================================
+       Mobile Floating Strategy Pill & Bottom Drawer (< 960px)
+       ========================================================================== */
+    .mobile-strategy-fab {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      z-index: 45;
+      background: var(--bofa-navy);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(1, 33, 105, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bottom-sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 70;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .bottom-sheet-backdrop.open {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 20px 28px;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #CBD5E1;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       Mobile Responsive (< 960px): Native Full-Screen QR Code Experience
+       ========================================================================== */
+    @media (max-width: 959px) {
+      .desktop-topbar,
+      .strategy-column,
+      .desktop-hint,
+      .dynamic-island,
+      .ios-statusbar {
+        display: none !important;
+      }
+
+      body {
+        background: var(--bofa-bg);
+      }
+
+      .workspace {
+        padding: 0;
+        display: block;
+        max-width: 100%;
+      }
+
+      .iphone-frame {
+        max-width: 100%;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .phone-screen {
+        border-radius: 0;
+        height: 100dvh;
+        min-height: 100vh;
+      }
+
+      .mobile-strategy-fab {
+        display: inline-flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       Initial Modal: 模擬客戶體驗｜輸入年齡
+       ======================================================================== -->
+  <div id="age-modal" class="modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="age-modal-title">
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom:8px;">
+        <span class="badge badge-red">BofA Life 互動模擬</span>
+        <span class="text-xs">統一介面 × 動態推播</span>
+      </div>
+      <h2 id="age-modal-title" style="font-size:19px;font-weight:800;color:var(--bofa-navy);margin-bottom:6px;">
+        模擬客戶體驗｜輸入年齡
+      </h2>
+      <p class="text-xs" style="margin-bottom:14px;">
+        所有客戶開啟的皆為<strong>完全相同的 BofA Mobile Banking App</strong>，差異僅在於系統依客群動態發送的<strong>推播通知</strong>與 <strong>Everyday+ 推薦版位</strong>。
+      </p>
+
+      <label for="age-input" style="display:block;font-size:12px;font-weight:700;color:var(--text-main);margin-bottom:6px;">
+        請輸入模擬年齡（18–80 歲）
+      </label>
+      <input id="age-input" type="number" min="18" max="80" value="28" class="form-input" placeholder="例如：28" style="margin-bottom:14px;" />
+
+      <button type="button" class="btn btn-red" style="padding:12px;" onclick="confirmAge()">
+        進入 BofA App 並接收客製化推播
+      </button>
+
+      <div class="disclaimer" style="margin-top:12px;">
+        <strong>實務說明：</strong>真實情境下，銀行於開戶 KYC 時即已掌握客戶年齡與資產資料，無需手動輸入；此處設計僅供 Demo 快速切換體驗不同推播內容。
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Desktop Top Control Bar
+       ======================================================================== -->
+  <header class="desktop-topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="18" viewBox="0 0 32 24" fill="none">
+            <path d="M2 16C9 12 18 10 30 9" stroke="#E31837" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M4 21C11 17 20 15 30 14" stroke="#E31837" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M2 9C9 6 16 4 25 3" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">BofA Life App 互動模擬器</div>
+          <div class="brand-sub">統一 App 介面 × 客製化推播與 Everyday+ 動態推薦</div>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <span id="top-age-pill" class="age-pill-top">模擬年齡：28 歲（青年既有客）</span>
+        <button class="util-btn" onclick="openAgeModal()">切換年齡</button>
+        <button class="util-btn" onclick="triggerPush()">重新發送推播</button>
+        <button id="btn-phone-only" class="util-btn" onclick="togglePhoneOnly()">
+          <span id="phone-only-label">純手機預覽</span>
+        </button>
+        <button class="util-btn" onclick="resetDemo()">重置 Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Main Workspace
+       ======================================================================== -->
+  <main class="workspace">
+
+    <!-- Left Column: Unified Smartphone Mockup -->
+    <section class="phone-column">
+      <div class="iphone-frame">
+        <div class="dynamic-island"><div class="island-cam"></div></div>
+
+        <div class="phone-screen">
+          <!-- Realistic Sliding Push Notification Banner -->
+          <div id="push-banner" class="push-banner" role="alert">
+            <div class="push-header">
+              <div class="push-app-info">
+                <span class="push-icon">
+                  <svg width="11" height="9" viewBox="0 0 32 24" fill="none">
+                    <path d="M2 16C9 12 18 10 30 9" stroke="#E31837" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M2 9C9 6 16 4 25 3" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span>BofA Mobile Banking · 剛剛</span>
+              </div>
+              <button class="push-close" onclick="dismissPush()">略過</button>
+            </div>
+            <div id="push-title" class="push-title">推播標題</div>
+            <div id="push-body" class="push-body">推播內容</div>
+            <button id="push-cta" class="push-cta" onclick="handlePushClick()">立即查看詳情 →</button>
+          </div>
+
+          <!-- In-App Toast -->
+          <div id="app-toast" class="app-toast" role="status" aria-live="polite">
+            <svg width="16" height="16" fill="none" stroke="#34D399" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink:0">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span id="app-toast-text">操作已完成</span>
+          </div>
+
+          <!-- iOS Status Bar (Desktop Only) -->
+          <div class="ios-statusbar">
+            <span>9:41</span>
+            <div class="status-icons">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M2 18h2v-4H2v4zm4 0h2v-7H6v7zm4 0h2V8h-2v10zm4 0h2V5h-2v13zm4 0h2V2h-2v16z"/></svg>
+              <svg width="18" height="10" viewBox="0 0 22 12" fill="none"><rect x="1" y="1" width="18" height="10" rx="2" stroke="white" stroke-width="1.5"/><rect x="3" y="3" width="14" height="6" rx="1" fill="white"/><path d="M21 4v4" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Unified BofA App Header -->
+          <div class="app-header">
+            <div class="app-header-top">
+              <div class="bofa-wordmark">
+                <span>BANK OF AMERICA</span>
+                <span class="life-tag">Life</span>
+              </div>
+              <div class="header-actions">
+                <button class="header-mini-btn" onclick="openAgeModal()" id="header-age-btn">28歲 ▾</button>
+                <button class="header-mini-btn" onclick="triggerPush()" title="重新發送推播">🔔</button>
+              </div>
+            </div>
+            <div class="app-header-sub">
+              <span>早安，歡迎使用 Mobile Banking</span>
+              <span id="header-segment-tag" style="font-weight:700;color:#fff;">青年既有客</span>
+            </div>
+          </div>
+
+          <!-- Unified Scrollable App Body -->
+          <div id="app-body" class="app-body"></div>
+
+          <!-- Unified 4-Tab Bottom Navigation: Accounts / Credit / Rewards / Life Plan -->
+          <nav class="app-bottom-nav" aria-label="App 主選單">
+            <button id="nav-accounts" class="nav-item active" onclick="switchTab('accounts')">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <path d="M3 10h18"/>
+              </svg>
+              <span>帳戶</span>
+            </button>
+            <button id="nav-credit" class="nav-item" onclick="switchTab('credit')">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="6" width="20" height="12" rx="2"/>
+                <path d="M6 14h4"/>
+              </svg>
+              <span>信用卡</span>
+            </button>
+            <button id="nav-rewards" class="nav-item" onclick="switchTab('rewards')">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v10m3-7.5c0-1.1-1.3-2-3-2s-3 .9-3 2 1.3 2 3 2 3 .9 3 2-1.3 2-3 2-3-.9-3-2"/>
+              </svg>
+              <span>權益</span>
+            </button>
+            <button id="nav-lifeplan" class="nav-item" onclick="switchTab('lifeplan')">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+              </svg>
+              <span>規劃</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+      <p class="desktop-hint">所有年齡皆使用相同 4 分頁 UI，點擊上方「切換年齡」或「重新發送推播」體驗動態差異。</p>
+    </section>
+
+    <!-- Right Column: Strategy Alignment & Demo Control Panel (Desktop) -->
+    <aside class="strategy-column">
+      <div class="panel-box">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">策略對應與 Demo 控制面板</div>
+            <div class="panel-sub">展示同一套 BofA App 如何依年齡／客群動態推送不同金融服務</div>
+          </div>
+          <span id="panel-screen-badge" class="badge badge-navy-soft">帳戶總覽</span>
+        </div>
+
+        <div class="active-note-box">
+          <div style="font-size:11px;font-weight:700;color:var(--bofa-red);margin-bottom:4px;" id="panel-note-tag">當前動態推播與策略重點</div>
+          <div style="font-size:15px;font-weight:700;color:var(--bofa-navy);margin-bottom:6px;" id="panel-note-title">載入中...</div>
+          <div style="font-size:13px;color:var(--text-main);line-height:1.6;" id="panel-note-desc">載入中...</div>
+        </div>
+
+        <div class="amber-tag-inline" style="margin-top:12px;margin-bottom:0;">
+          <span>⚠️ 保留待會後討論：Rewards-to-Invest 模組（位於「權益」分頁，由組員會後決定是否保留）</span>
+        </div>
+      </div>
+
+      <!-- 4 Strategy Cards -->
+      <div class="strategy-grid">
+        <div id="strat-1" class="strat-card">
+          <span class="badge badge-navy-soft">共同策略一</span>
+          <h4>BofA Rewards</h4>
+          <p>以會員福利分級、信用卡回饋加成與「存款＋Merrill 資產合併計算」吸引加入並強化留存。</p>
+        </div>
+        <div id="strat-2" class="strat-card">
+          <span class="badge badge-navy-soft">共同策略二</span>
+          <h4>BofA Life × Everyday+</h4>
+          <p>在統一的 App 介面中，透過推播與單一動態推薦版位提供 Next Best Action，不自動代購商品。</p>
+        </div>
+        <div id="strat-3" class="strat-card">
+          <span class="badge badge-navy-soft">青年策略三</span>
+          <h4>信用卡 × 薪轉</h4>
+          <p>針對 18–24 歲推廣 Advantage Banking 與薪轉；25–34 歲推動 3% 回饋、Apple Pay 綁定與 US$20+US$80 薪轉任務。</p>
+        </div>
+        <div id="strat-4" class="strat-card">
+          <span class="badge badge-navy-soft">壯年策略四</span>
+          <h4>數位導流 × 理財服務</h4>
+          <p>針對 35 歲以上推播合併資產升級、Life Plan 需求勾選、6 個月管理費優惠與 OTO 專員預約。</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile Floating Strategy Pill (< 960px) -->
+  <button class="mobile-strategy-fab" onclick="openMobileSheet()">
+    <span>💡 策略說明</span>
+  </button>
+
+  <!-- Mobile Collapsible Bottom Drawer -->
+  <div id="mobile-sheet-backdrop" class="bottom-sheet-backdrop" onclick="closeMobileSheet()">
+    <div class="bottom-sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="title-sm" style="font-size:15px;">策略對應與 Demo 控制</div>
+        <button onclick="closeMobileSheet()" style="font-size:12px;font-weight:700;color:var(--bofa-red);">關閉</button>
+      </div>
+      <div class="active-note-box" style="margin-bottom:12px;">
+        <div style="font-size:11px;font-weight:700;color:var(--bofa-red);margin-bottom:3px;" id="sheet-tag">當前畫面</div>
+        <div style="font-size:14px;font-weight:700;color:var(--bofa-navy);margin-bottom:5px;" id="sheet-title">載入中...</div>
+        <div style="font-size:12.5px;color:var(--text-main);line-height:1.55;" id="sheet-desc">載入中...</div>
+      </div>
+      <div class="amber-tag-inline">
+        <span>⚠️ 保留待會後討論：Rewards-to-Invest 模組</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button class="btn btn-primary" onclick="closeMobileSheet();openAgeModal();">切換模擬年齡</button>
+        <button class="btn btn-outline" onclick="closeMobileSheet();triggerPush();">重新發送推播</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BofA Rewards Official 4-Tier Definitions
+    // =========================================================================
+    const BOFA_TIERS = [
+      {
+        id: 'member',
+        name: 'Member',
+        minBalance: 0,
+        minLabel: '無最低餘額門檻',
+        creditBonus: '+10%',
+        autoLoan: '減 0.10 個百分點',
+        mortgage: '開辦費折抵 US$100',
+        merrillFee: '無折減'
+      },
+      {
+        id: 'preferred_plus',
+        name: 'Preferred Plus',
+        minBalance: 30000,
+        minLabel: 'US$30,000',
+        creditBonus: '+25%',
+        autoLoan: '減 0.25 個百分點',
+        mortgage: '開辦費折抵 US$300',
+        merrillFee: '年費率減 0.10 個百分點'
+      },
+      {
+        id: 'preferred_honors',
+        name: 'Preferred Honors',
+        minBalance: 100000,
+        minLabel: 'US$100,000',
+        creditBonus: '+50%',
+        autoLoan: '減 0.35 個百分點',
+        mortgage: '開辦費折抵 US$600',
+        merrillFee: '年費率減 0.15 個百分點'
+      },
+      {
+        id: 'premier',
+        name: 'Premier',
+        minBalance: 1000000,
+        minLabel: 'US$1,000,000',
+        creditBonus: '+75%',
+        autoLoan: '減 0.50 個百分點',
+        mortgage: '房貸利率最高減 0.375 個百分點',
+        merrillFee: '年費率減 0.15 個百分點'
+      }
+    ];
+
+    // =========================================================================
+    // Unified App State (Same UI for all ages; personalization via Push & Slot)
+    // =========================================================================
+    function randRange(min, max, step = 1) {
+      const steps = Math.floor((max - min) / step);
+      return min + Math.floor(Math.random() * (steps + 1)) * step;
+    }
+
+    function getDefaultBalancesByAge(age) {
+      if (age <= 24) {
+        const checking = randRange(1200, 8800, 50) + randRange(0, 99, 1) / 100;
+        const merrill = Math.random() < 0.35 ? randRange(500, 3000, 100) : 0;
+        return { checking, merrill, slider: 5000 };
+      }
+      if (age <= 34) {
+        const checking = randRange(7500, 26500, 100) + randRange(0, 99, 1) / 100;
+        const merrill = Math.random() < 0.5 ? randRange(1000, 9500, 500) : 0;
+        return { checking, merrill, slider: 10000 };
+      }
+      const checking = randRange(22000, 72000, 500) + randRange(0, 99, 1) / 100;
+      const merrill = randRange(12000, 58000, 1000);
+      return { checking, merrill, slider: 25000 };
+    }
+
+    function createInitialState(age = 28) {
+      const bal = getDefaultBalancesByAge(age);
+      return {
+        age: age,          // 'youth_new' (18-24), 'youth_existing' (25-34), 'wealth' (35+)
+        tab: 'accounts',   // 'accounts' | 'credit' | 'rewards' | 'lifeplan'
+        phoneOnly: false,
+
+        // Unified Account Data (Randomized 3-Month Combined Average Balance)
+        checkingBalance: bal.checking,
+        creditBill: randRange(180, 1280, 10) + randRange(10, 95, 5) / 100,
+        merrillBalance: bal.merrill,
+
+        // Interactive Credit & Payroll Mission State
+        selectedCategory: '餐飲（Dining）',
+        applePayBound: false,
+        stage1Done: false,
+        stage2TxCount: 0,
+        stage2Done: false,
+
+        // Interactive Rewards & Simulator State
+        sliderAum: bal.slider,
+        cashRewards: randRange(22, 115, 1) + randRange(0, 90, 10) / 100,
+
+        // Interactive Life Plan & OTO Booking State
+        lifeGoals: ['退休規劃'],
+        otoTime: '平日下午 14:00 – 17:00',
+        otoBooked: false
+      };
+    }
+
+    let state = createInitialState(28);
+    let pushTimer = null;
+    let toastTimer = null;
+
+    // =========================================================================
+    // Age Segment Resolver & Dynamic Push / Everyday+ Content
+    // =========================================================================
+    function getSegment() {
+      if (state.age <= 24) return 'youth_new';
+      if (state.age <= 34) return 'youth_existing';
+      return 'wealth';
+    }
+
+    function getTierStatus(combinedBalance) {
+      let currentIdx = 0;
+      for (let i = BOFA_TIERS.length - 1; i >= 0; i--) {
+        if (combinedBalance >= BOFA_TIERS[i].minBalance) {
+          currentIdx = i;
+          break;
+        }
+      }
+      const current = BOFA_TIERS[currentIdx];
+      const next = currentIdx < BOFA_TIERS.length - 1 ? BOFA_TIERS[currentIdx + 1] : null;
+      const gap = next ? Math.max(0, next.minBalance - combinedBalance) : 0;
+      const pct = next
+        ? Math.min(100, Math.max(4, Math.round(((combinedBalance - current.minBalance) / (next.minBalance - current.minBalance)) * 100)))
+        : 100;
+      return { current, next, gap, pct, combinedBalance };
+    }
+
+    function getSegmentMeta() {
+      const seg = getSegment();
+      const tierInfo = getTierStatus(state.checkingBalance + state.merrillBalance);
+      if (seg === 'youth_new') {
+        return {
+          label: '青年新客（18–24歲）',
+          shortLabel: '青年新客',
+          pushTitle: '🎉 Advantage Banking 首份薪轉獎勵',
+          pushBody: `目前為 ${tierInfo.current.name}（信用卡回饋 +10%）。設定 Direct Deposit 單月滿 US$1,000 賺 US$20，連續 3 個月再拿 US$80！`,
+          pushTargetTab: 'credit',
+          everydayTag: 'BofA Life × Everyday+｜青年新客專屬',
+          everydayTitle: '開啟你的第一份薪轉，最高領 US$100 獎勵',
+          everydayDesc: '透過 Advantage Banking 設定 Direct Deposit，享免帳管費並完成兩階段薪轉任務（Credit/Debit 消費可合併計算）。',
+          everydayBtn: '前往設定薪轉任務 →',
+          everydayTargetTab: 'credit',
+          activeStrats: [2, 3]
+        };
+      }
+      if (seg === 'youth_existing') {
+        return {
+          label: '青年既有客（25–34歲）',
+          shortLabel: '青年既有客',
+          pushTitle: '💳 日常消費改刷 Credit，最高享 3% 回饋',
+          pushBody: `您目前為 ${tierInfo.current.name}，距離 Preferred Plus 還差 ${fmtUSDInt(tierInfo.gap)}。綁定 Apple Pay 與薪轉任務最高賺 US$100！`,
+          pushTargetTab: 'credit',
+          everydayTag: 'BofA Life × Everyday+｜用卡與薪轉深化',
+          everydayTitle: '自選 3% 回饋類別＋Apple Pay 綁定',
+          everydayDesc: '將日常餐飲與網購轉向 BofA Credit，同時參與階段式薪轉任務（US$20＋US$80），加速累積至 Preferred Plus。',
+          everydayBtn: '設定 3% 回饋與薪轉任務 →',
+          everydayTargetTab: 'credit',
+          activeStrats: [2, 3]
+        };
+      }
+      return {
+        label: '壯年財富管理族（35歲以上）',
+        shortLabel: '壯年財富管理',
+        pushTitle: '📈 BofA + Merrill 資產合併升級 Preferred Honors',
+        pushBody: `您目前為 ${tierInfo.current.name}，距離 Preferred Honors 還差 ${fmtUSDInt(tierInfo.gap)}！新增 Merrill 管理資產享 6 個月最高 0.15% 費率減免。`,
+        pushTargetTab: 'rewards',
+        everydayTag: 'BofA Life × Everyday+｜財富管理導流',
+        everydayTitle: '合併計算 BofA 存款與 Merrill 資產，邁向 Preferred Honors',
+        everydayDesc: '升級後信用卡回饋加成提升至 +50%、房貸開辦費折抵 US$600，並享 Merrill 管理資產 6 個月限期費率減免。',
+        everydayBtn: '試算升級與 6 個月優惠 →',
+        everydayTargetTab: 'rewards',
+        activeStrats: [1, 4]
+      };
+    }
+
+    // =========================================================================
+    // Utilities
+    // =========================================================================
+    function fmtUSD(n) {
+      return 'US$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtUSDInt(n) {
+      return 'US$' + Number(n).toLocaleString('en-US');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      document.getElementById('app-toast-text').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // =========================================================================
+    // Age Modal & Push Notification Controls
+    // =========================================================================
+    function openAgeModal() {
+      document.getElementById('age-input').value = state.age;
+      document.getElementById('age-modal').classList.add('open');
+    }
+
+    function confirmAge() {
+      let val = parseInt(document.getElementById('age-input').value, 10);
+      if (isNaN(val) || val < 18) val = 18;
+      if (val > 80) val = 80;
+      const keepPhoneOnly = state.phoneOnly;
+      state = createInitialState(val);
+      state.phoneOnly = keepPhoneOnly;
+      document.getElementById('age-modal').classList.remove('open');
+      render();
+      setTimeout(() => triggerPush(), 260);
+    }
+
+    function triggerPush() {
+      const meta = getSegmentMeta();
+      document.getElementById('push-title').textContent = meta.pushTitle;
+      document.getElementById('push-body').textContent = meta.pushBody;
+      const banner = document.getElementById('push-banner');
+      banner.classList.remove('show');
+      void banner.offsetWidth; // trigger reflow for smooth replay
+      banner.classList.add('show');
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => banner.classList.remove('show'), 6500);
+    }
+
+    function dismissPush() {
+      document.getElementById('push-banner').classList.remove('show');
+      clearTimeout(pushTimer);
+    }
+
+    function handlePushClick() {
+      const meta = getSegmentMeta();
+      dismissPush();
+      switchTab(meta.pushTargetTab);
+      showToast('已從客製化推播跳轉至對應服務');
+    }
+
+    function switchTab(t) {
+      state.tab = t;
+      render();
+    }
+
+    function togglePhoneOnly() {
+      state.phoneOnly = !state.phoneOnly;
+      document.body.classList.toggle('phone-only-mode', state.phoneOnly);
+      document.getElementById('btn-phone-only').classList.toggle('active-toggle', state.phoneOnly);
+      document.getElementById('phone-only-label').textContent = state.phoneOnly ? '顯示策略面板' : '純手機預覽';
+    }
+
+    function resetDemo() {
+      const keepAge = state.age;
+      const keepPhoneOnly = state.phoneOnly;
+      state = createInitialState(keepAge);
+      state.phoneOnly = keepPhoneOnly;
+      render();
+      showToast('已重置所有互動狀態與試算數據');
+    }
+
+    function openMobileSheet() {
+      document.getElementById('mobile-sheet-backdrop').classList.add('open');
+    }
+
+    function closeMobileSheet() {
+      document.getElementById('mobile-sheet-backdrop').classList.remove('open');
+    }
+
+    // =========================================================================
+    // Interactive Handlers (Credit, Payroll Missions, Rewards, Life Plan & OTO)
+    // =========================================================================
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      render();
+      showToast(`已將 3% 回饋類別切換為：${cat}`);
+    }
+
+    function toggleApplePay() {
+      state.applePayBound = !state.applePayBound;
+      render();
+      showToast(state.applePayBound ? '已一鍵綁定 Customized Cash Rewards 至 Apple Pay' : '已解除 Apple Pay 綁定');
+    }
+
+    function completeStage1() {
+      if (state.stage1Done) return;
+      state.stage1Done = true;
+      state.checkingBalance += 20;
+      render();
+      showToast('🎉 階段一薪轉達標！已入帳 US$20 現金獎勵');
+    }
+
+    function completeStage2() {
+      if (state.stage2Done) return;
+      state.stage2Done = true;
+      state.stage2TxCount = 10;
+      state.checkingBalance += 80;
+      render();
+      showToast('🎉 階段二持續薪轉與 10 筆消費達標！已入帳 US$80 現金獎勵');
+    }
+
+    function updateAumSlider(val) {
+      state.sliderAum = parseInt(val, 10) || 5000;
+      renderSliderCalculations();
+      updateStrategyPanel();
+    }
+
+    function transferRewardsToMerrill() {
+      if (state.cashRewards <= 0) return;
+      const amt = state.cashRewards;
+      state.merrillBalance += amt;
+      state.cashRewards = 0;
+      render();
+      showToast(`已自主將 ${fmtUSD(amt)} 現金回饋轉入 Merrill 帳戶`);
+    }
+
+    function toggleLifeGoal(goal) {
+      if (state.lifeGoals.includes(goal)) {
+        state.lifeGoals = state.lifeGoals.filter(g => g !== goal);
+      } else {
+        state.lifeGoals.push(goal);
+      }
+      render();
+    }
+
+    function submitOtoBooking(event) {
+      event.preventDefault();
+      const selectEl = document.getElementById('oto-time');
+      if (selectEl) state.otoTime = selectEl.value;
+      state.otoBooked = true;
+      render();
+      showToast('✓ 已確認預約 Merrill 專員一對一諮詢');
+    }
+
+    function resetOtoBooking() {
+      state.otoBooked = false;
+      render();
+    }
+
+    // =========================================================================
+    // Tier & 6-Month Fee Waiver Calculation (Official 4-Tier Thresholds)
+    // =========================================================================
+    function getRewardsCalc(aum) {
+      const combined = state.checkingBalance + state.merrillBalance + aum;
+      const status = getTierStatus(combined);
+      const currentStatus = getTierStatus(state.checkingBalance + state.merrillBalance);
+      const upgraded = status.current.minBalance > currentStatus.current.minBalance;
+
+      let tierName = `${status.current.name}${upgraded ? '（成功升級！）' : '（目前等級）'}`;
+      let bonusText = status.next
+        ? `信用卡回饋 ${status.current.creditBonus}｜距 ${status.next.name}（${status.next.minLabel}）還差 ${fmtUSDInt(status.gap)}`
+        : `已達最高等級！享信用卡回饋 ${status.current.creditBonus} 與完整房貸利率優惠`;
+
+      let feeDiscount = '0.05 個百分點';
+      let feeTierLabel = 'US$5,000 – $9,999';
+      if (aum >= 20000) {
+        feeDiscount = '0.15 個百分點';
+        feeTierLabel = 'US$20,000 以上';
+      } else if (aum >= 10000) {
+        feeDiscount = '0.10 個百分點';
+        feeTierLabel = 'US$10,000 – $19,999';
+      }
+
+      return {
+        combined,
+        tierName,
+        bonusText,
+        progressPct: status.pct,
+        currentTierLabel: status.current.name,
+        nextTierLabel: status.next ? `${status.next.name} (${status.next.minLabel})` : 'Premier (最高等級)',
+        feeDiscount,
+        feeTierLabel
+      };
+    }
+
+    // =========================================================================
+    // Unified Dynamic Everyday+ Slot Component (Same Slot, Different Content)
+    // =========================================================================
+    function renderEverydaySlot() {
+      const meta = getSegmentMeta();
+      return `
+        <div class="card card-everyday">
+          <div class="row-between" style="margin-bottom:5px;">
+            <span class="badge badge-red">${meta.everydayTag}</span>
+          </div>
+          <div class="title-sm" style="margin-bottom:4px;">${meta.everydayTitle}</div>
+          <div class="text-xs" style="margin-bottom:10px;">${meta.everydayDesc}</div>
+          <button class="btn btn-red" onclick="switchTab('${meta.everydayTargetTab}')">
+            ${meta.everydayBtn}
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Tab 1: Accounts 帳戶 (100% Unified Layout + Prominent Rewards Tier Card)
+    // =========================================================================
+    function renderAccountsTab() {
+      const combined = state.checkingBalance + state.merrillBalance;
+      const tierInfo = getTierStatus(combined);
+      const t = tierInfo.current;
+
+      return `
+        <!-- Account Overview Summary -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="title-sm">Advantage Banking (Checking)</span>
+            <span class="text-xs">•••• 4821</span>
+          </div>
+          <div class="amount-lg">${fmtUSD(state.checkingBalance)}</div>
+          <div class="row-between text-xs" style="margin-top:8px;padding-top:8px;border-top:1px solid #F1F5F9;">
+            <span>Merrill 投資帳戶餘額</span>
+            <strong style="color:var(--bofa-navy);">${fmtUSD(state.merrillBalance)}</strong>
+          </div>
+        </div>
+
+        <!-- Prominent BofA Rewards Tier, Upgrade Gap & Current Benefits Card -->
+        <div class="card" style="border:1.5px solid #BFDBFE;background:linear-gradient(180deg,#F5F8FF 0%,#FFFFFF 100%);">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="title-sm">BofA Rewards 會員等級</span>
+            <span class="badge badge-navy">${t.name}</span>
+          </div>
+
+          <div class="row-between text-xs" style="margin-bottom:4px;">
+            <span>近三個月合計平均餘額（存款＋Merrill）</span>
+            <strong style="font-size:13.5px;color:var(--bofa-navy);">${fmtUSDInt(combined)}</strong>
+          </div>
+
+          <div class="progress-track" style="margin:6px 0;">
+            <div class="progress-fill" style="width:${tierInfo.pct}%"></div>
+          </div>
+
+          <div style="font-size:11.5px;font-weight:700;color:var(--bofa-red);margin-bottom:10px;">
+            ${tierInfo.next
+              ? `距離升級至 ${tierInfo.next.name}（${tierInfo.next.minLabel}）還差 ${fmtUSDInt(tierInfo.gap)}`
+              : '🎉 您已達成最高等級 Premier！'}
+          </div>
+
+          <div style="font-size:11.5px;font-weight:700;color:var(--bofa-navy);">您目前享有的會員優惠：</div>
+          <div class="benefits-grid">
+            <div class="benefit-pill">
+              <div class="benefit-pill-label">信用卡回饋加成</div>
+              <div class="benefit-pill-val">${t.creditBonus}</div>
+            </div>
+            <div class="benefit-pill">
+              <div class="benefit-pill-label">車貸利率優惠</div>
+              <div class="benefit-pill-val">${t.autoLoan}</div>
+            </div>
+            <div class="benefit-pill">
+              <div class="benefit-pill-label">房貸優惠</div>
+              <div class="benefit-pill-val">${t.mortgage}</div>
+            </div>
+            <div class="benefit-pill">
+              <div class="benefit-pill-label">Merrill 方案年費率</div>
+              <div class="benefit-pill-val">${t.merrillFee}</div>
+            </div>
+          </div>
+
+          <a href="https://info.bankofamerica.com/en/rewards/bofa-rewards" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top:10px;padding:8px 12px;font-size:11.5px;text-decoration:none;">
+            點擊了解更多優惠 ↗
+          </a>
+        </div>
+
+        <!-- Dynamic Everyday+ Recommendation Card -->
+        ${renderEverydaySlot()}
+
+        <!-- Base Card: Customized Cash Rewards Credit Card -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="title-sm">Customized Cash Rewards</span>
+            <span class="text-xs">•••• 7734</span>
+          </div>
+          <div class="row-between" style="margin-top:4px;">
+            <div>
+              <div class="text-xs">本期帳單金額</div>
+              <div style="font-size:19px;font-weight:800;color:var(--text-main);">${fmtUSD(state.creditBill)}</div>
+            </div>
+            <button class="btn btn-outline" style="width:auto;padding:7px 12px;" onclick="switchTab('credit')">
+              查看卡片 →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Tab 2: Credit 信用卡 (Unified Layout + 3% Selector + Apple Pay + Payroll)
+    // =========================================================================
+    function renderCreditTab() {
+      const cats = ['餐飲（Dining）', '線上購物（Online Shopping）', '加油（Gas）'];
+      const totalEarned = (state.stage1Done ? 20 : 0) + (state.stage2Done ? 80 : 0);
+      return `
+        <!-- Credit Card Visual -->
+        <div class="cc-visual">
+          <div class="row-between">
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.5px;">BANK OF AMERICA</span>
+            <span style="font-size:11px;font-weight:700;opacity:0.9;">Customized Cash Rewards</span>
+          </div>
+          <div class="cc-chip"></div>
+          <div style="font-size:15px;font-weight:700;letter-spacing:2px;margin-bottom:6px;">••••  ••••  ••••  7734</div>
+          <div class="row-between" style="font-size:11px;opacity:0.9;">
+            <span>3% 自選類別：${state.selectedCategory}</span>
+            <span>${state.applePayBound ? 'Apple Pay 已綁定 ✓' : '未綁定 Apple Pay'}</span>
+          </div>
+        </div>
+
+        <!-- 3% Category Selector & Apple Pay 1-Click Toggle -->
+        <div class="card">
+          <div class="title-sm" style="margin-bottom:6px;">自選 3% 回饋類別與 Apple Pay 綁定</div>
+          <div class="chip-group" style="margin-bottom:10px;">
+            ${cats.map(c => `
+              <button class="chip ${state.selectedCategory === c ? 'selected' : ''}" onclick="selectCategory('${c}')">${c}</button>
+            `).join('')}
+          </div>
+          <button class="btn ${state.applePayBound ? 'btn-success' : 'btn-primary'}" onclick="toggleApplePay()">
+            ${state.applePayBound ? '✓ 已一鍵綁定 Apple Pay（點擊可切換）' : '一鍵綁定至 Apple Pay'}
+          </button>
+
+          <div class="tx-list">
+            <div class="text-xs" style="font-weight:700;">近期交易紀錄</div>
+            <div class="tx-item"><span>Whole Foods Market</span><strong>US$68.40</strong></div>
+            <div class="tx-item"><span>Chipotle Mexican Grill</span><strong>US$16.80</strong></div>
+            <div class="tx-item"><span>Amazon.com</span><strong>US$54.20</strong></div>
+          </div>
+        </div>
+
+        <!-- Interactive Tiered Payroll Mission Tracker (US$20 + US$80) -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="title-sm">階段式薪轉任務（最高 US$100）</span>
+            <span class="badge badge-green">已獲得 US$${totalEarned}</span>
+          </div>
+          <div class="text-xs" style="margin-bottom:10px;">
+            階段一：當月 Direct Deposit 滿 US$1,000 得 <strong>US$20</strong>；階段二：連續 3 個月達標且每月 Credit/Debit 合併滿 10 筆得 <strong>US$80</strong>。
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn ${state.stage1Done ? 'btn-success' : 'btn-outline'}" onclick="completeStage1()" ${state.stage1Done ? 'disabled' : ''}>
+              ${state.stage1Done ? '✓ 階段一完成：首次薪轉滿 US$1,000（+US$20）' : '模擬設定 Direct Deposit（+US$20）'}
+            </button>
+            <button class="btn ${state.stage2Done ? 'btn-success' : 'btn-red'}" onclick="completeStage2()" ${state.stage2Done ? 'disabled' : ''}>
+              ${state.stage2Done ? '✓ 階段二完成：10 筆合格消費達標（+US$80）' : '模擬完成 10 筆 Credit/Debit 消費（+US$80）'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Tab 3: Rewards 權益 (4-Tier Table + Upgrade Simulator + Rewards-to-Invest)
+    // =========================================================================
+    function renderRewardsTab() {
+      const calc = getRewardsCalc(state.sliderAum);
+      const currentTier = getTierStatus(state.checkingBalance + state.merrillBalance).current;
+      return `
+        <!-- BofA Rewards 4-Tier Comparison Table -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="title-sm">BofA Rewards 四個會員等級與優惠</span>
+            <span class="badge badge-navy">${currentTier.name}</span>
+          </div>
+          <div class="text-xs">分級依據：近三個月 BofA 合資格存款與 Merrill 投資帳戶合計平均餘額</div>
+
+          <div class="tier-table-wrap">
+            <table class="tier-table">
+              <thead>
+                <tr>
+                  <th>等級</th>
+                  <th>門檻</th>
+                  <th>刷卡加成</th>
+                  <th>貸款與理財優惠</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${BOFA_TIERS.map(tier => `
+                  <tr class="${tier.id === currentTier.id ? 'current-tier-row' : ''}">
+                    <td><strong>${tier.name}</strong>${tier.id === currentTier.id ? '<br/><span class="badge badge-red-soft" style="margin-top:2px;">目前</span>' : ''}</td>
+                    <td>${tier.minLabel}</td>
+                    <td><strong>${tier.creditBonus}</strong></td>
+                    <td>車貸${tier.autoLoan}<br/>房貸${tier.mortgage}<br/>年費率${tier.merrillFee}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="disclaimer" style="margin-top:8px;">
+            車貸優惠限直接向 BofA 申請；Premier 完整房貸利率優惠須設定 PayPlan 自動扣款；年費率指 Merrill Guided Investing 方案年費率。
+          </div>
+
+          <a href="https://info.bankofamerica.com/en/rewards/bofa-rewards" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top:10px;padding:8px 12px;font-size:11.5px;text-decoration:none;">
+            點擊了解更多優惠 ↗
+          </a>
+        </div>
+
+        <!-- BofA Rewards Combined Assets & Tier Upgrade Simulator -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="title-sm">合併資產與升級試算</span>
+            <span class="badge badge-navy-soft">存款＋Merrill</span>
+          </div>
+
+          <div class="row-between text-xs" style="margin-top:6px;">
+            <span>模擬新增 Merrill 合格收費管理資產</span>
+            <strong id="sim-aum-label" style="font-size:14px;color:var(--bofa-red);">${fmtUSDInt(state.sliderAum)}</strong>
+          </div>
+
+          <input
+            type="range"
+            class="aum-slider"
+            min="5000"
+            max="50000"
+            step="1000"
+            value="${state.sliderAum}"
+            oninput="updateAumSlider(this.value)"
+            aria-label="模擬新增 Merrill 管理資產"
+          />
+          <div class="row-between text-xs" style="margin-bottom:10px;">
+            <span>US$5,000</span>
+            <span>US$20,000</span>
+            <span>US$50,000</span>
+          </div>
+
+          <!-- Hero: Tier Upgrade Progress -->
+          <div style="background:#F5F8FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:12px;margin-bottom:10px;">
+            <div class="row-between text-xs" style="margin-bottom:4px;">
+              <span>BofA + Merrill 合併總資產</span>
+              <strong id="sim-combined" style="font-size:15px;color:var(--bofa-navy);">${fmtUSDInt(calc.combined)}</strong>
+            </div>
+            <div class="progress-track" style="margin:6px 0;">
+              <div id="sim-progress" class="progress-fill red" style="width:${calc.progressPct}%"></div>
+            </div>
+            <div class="row-between text-xs" style="margin-bottom:6px;">
+              <span id="sim-tier-cur">${calc.currentTierLabel}</span>
+              <span id="sim-tier-next">${calc.nextTierLabel}</span>
+            </div>
+            <div id="sim-tier-name" style="font-size:13px;font-weight:800;color:var(--bofa-navy);">${calc.tierName}</div>
+            <div id="sim-tier-bonus" class="text-xs" style="color:#1E40AF;font-weight:600;">${calc.bonusText}</div>
+          </div>
+
+          <!-- Badge: 6-Month Fee Waiver -->
+          <div class="row-between" style="background:#FFF5F6;border:1px solid #FECDD3;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+            <div>
+              <div class="text-xs" style="color:var(--bofa-red);font-weight:700;">附帶 6 個月限期管理費優惠</div>
+              <div id="sim-fee-tier" class="text-xs">對應級距：${calc.feeTierLabel}</div>
+            </div>
+            <span id="sim-fee-discount" class="badge badge-red" style="font-size:11px;padding:5px 8px;">減免 ${calc.feeDiscount}</span>
+          </div>
+
+          <div class="disclaimer">
+            本優惠適用於符合資格的 Merrill 收費管理服務，為期六個月，實際適用條件須經銀行確認。
+          </div>
+        </div>
+
+        <!-- Retained Module: Rewards-to-Invest (with yellow discussion tag) -->
+        <div class="card">
+          <div class="amber-tag-inline">
+            <span>⚠️ 保留待會後討論：Rewards-to-Invest 模組</span>
+          </div>
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="title-sm">Rewards-to-Invest 自主轉入</span>
+            <span class="badge badge-green">不自動代購</span>
+          </div>
+          <div class="text-xs" style="margin-bottom:6px;">可自主轉入 Merrill 的現金回饋餘額：</div>
+          <div class="amount-lg" style="margin-bottom:10px;">${fmtUSD(state.cashRewards)}</div>
+
+          <button class="btn ${state.cashRewards > 0 ? 'btn-primary' : 'btn-success'}" onclick="transferRewardsToMerrill()" ${state.cashRewards <= 0 ? 'disabled' : ''}>
+            ${state.cashRewards > 0 ? `自主轉入 Merrill 帳戶（${fmtUSD(state.cashRewards)}）` : '✓ 已轉入 Merrill 投資備用金'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderSliderCalculations() {
+      const calc = getRewardsCalc(state.sliderAum);
+      const elAum = document.getElementById('sim-aum-label');
+      if (!elAum) return;
+      elAum.textContent = fmtUSDInt(state.sliderAum);
+      document.getElementById('sim-combined').textContent = fmtUSDInt(calc.combined);
+      document.getElementById('sim-progress').style.width = calc.progressPct + '%';
+      document.getElementById('sim-tier-cur').textContent = calc.currentTierLabel;
+      document.getElementById('sim-tier-next').textContent = calc.nextTierLabel;
+      document.getElementById('sim-tier-name').textContent = calc.tierName;
+      document.getElementById('sim-tier-bonus').textContent = calc.bonusText;
+      document.getElementById('sim-fee-tier').textContent = '對應級距：' + calc.feeTierLabel;
+      document.getElementById('sim-fee-discount').textContent = '減免 ' + calc.feeDiscount;
+    }
+
+    // =========================================================================
+    // Tab 4: Life Plan 規劃 (Goals Checkboxes + OTO Merrill Advisor Booking)
+    // =========================================================================
+    function renderLifePlanTab() {
+      const goals = ['買房', '退休規劃', '資產配置', '子女教育'];
+      return `
+        <!-- Interactive Life Plan Goal Checkboxes -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="title-sm">Life Plan 財務目標勾選</span>
+            <span class="badge badge-navy-soft">自願填寫需求</span>
+          </div>
+          <div class="text-xs" style="margin-bottom:10px;">
+            勾選您目前重視的財務目標，系統將協助串聯合適的 Merrill 專員：
+          </div>
+          <div class="chip-group">
+            ${goals.map(g => `
+              <button class="chip ${state.lifeGoals.includes(g) ? 'selected' : ''}" onclick="toggleLifeGoal('${g}')">
+                ${state.lifeGoals.includes(g) ? '✓ ' : '+ '}${g}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- OTO Merrill Advisor Booking Form -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="title-sm">OTO 預約 Merrill 專員諮詢</span>
+            <span class="badge badge-red-soft">一對一評估</span>
+          </div>
+
+          ${state.otoBooked ? `
+            <div class="card-success" style="padding:14px;border-radius:12px;text-align:center;">
+              <div style="font-size:14px;font-weight:800;color:var(--success);margin-bottom:4px;">✓ 預約確認成功</div>
+              <div class="text-xs" style="color:#065F46;margin-bottom:8px;">
+                關注目標：${state.lifeGoals.length ? state.lifeGoals.join('、') : '一般理財評估'}<br/>
+                聯繫時段：${state.otoTime}
+              </div>
+              <button class="btn btn-outline" style="width:auto;padding:6px 14px;" onclick="resetOtoBooking()">修改預約</button>
+            </div>
+          ` : `
+            <form onsubmit="submitOtoBooking(event)" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="text-xs">
+                由 Merrill 專員進行資產、負債、風險及需求評估，App 不會自動為您購買金融商品。
+              </div>
+              <div>
+                <label class="text-xs" style="display:block;font-weight:700;margin-bottom:4px;color:var(--text-main);">偏好聯繫時段</label>
+                <select id="oto-time" class="form-select">
+                  <option value="平日上午 09:30 – 12:00">平日上午 09:30 – 12:00</option>
+                  <option value="平日下午 14:00 – 17:00" selected>平日下午 14:00 – 17:00</option>
+                  <option value="平日晚間 18:30 – 20:00">平日晚間 18:30 – 20:00</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-red">確認預約 Merrill 專員諮詢</button>
+            </form>
+          `}
+
+          <div class="disclaimer" style="margin-top:12px;">
+            本優惠適用於符合資格的 Merrill 收費管理服務，為期六個月，實際適用條件須經銀行確認。
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Strategy Alignment Panel Sync
+    // =========================================================================
+    function updateStrategyPanel() {
+      const meta = getSegmentMeta();
+      const tabNames = {
+        accounts: '帳戶總覽（統一版面）',
+        credit: '信用卡與薪轉任務',
+        rewards: 'Rewards 權益與試算',
+        lifeplan: 'Life Plan 與 OTO 預約'
+      };
+
+      let noteTitle = `${meta.label}｜${tabNames[state.tab]}`;
+      let noteDesc = '';
+      let activeStrats = [...meta.activeStrats];
+
+      if (state.tab === 'accounts') {
+        noteDesc = `所有客群看到完全相同的帳戶架構，但「Everyday+ 推薦版位」與上方推播會依年齡動態切換為：${meta.everydayTitle}。`;
+      } else if (state.tab === 'credit') {
+        noteDesc = '整合 Customized Cash Rewards 3% 自選類別、Apple Pay 一鍵綁定與階段式薪轉任務（US$20＋US$80），深化信用卡使用與存款留存。';
+        activeStrats = [2, 3];
+      } else if (state.tab === 'rewards') {
+        const calc = getRewardsCalc(state.sliderAum);
+        noteDesc = `透過「BofA 存款＋Merrill 資產合併計算」呈現會員升級進度（目前試算：${calc.tierName}），並以 6 個月管理費減免（${calc.feeDiscount}）作為附帶誘因；同時保留 Rewards-to-Invest 待會後討論。`;
+        activeStrats = [1, 4];
+      } else {
+        noteDesc = '透過 Life Plan 勾選財務目標作為數位需求辨識，再讓客戶自願預約 Merrill 專員諮詢（OTO 模式），兼顧合規與轉化率。';
+        activeStrats = [2, 4];
+      }
+
+      document.getElementById('top-age-pill').textContent = `模擬年齡：${state.age} 歲（${meta.shortLabel}）`;
+      document.getElementById('header-age-btn').textContent = `${state.age}歲 ▾`;
+      document.getElementById('header-segment-tag').textContent = meta.shortLabel;
+
+      document.getElementById('panel-screen-badge').textContent = tabNames[state.tab];
+      document.getElementById('panel-note-title').textContent = noteTitle;
+      document.getElementById('panel-note-desc').textContent = noteDesc;
+
+      document.getElementById('sheet-tag').textContent = `${state.age}歲｜${tabNames[state.tab]}`;
+      document.getElementById('sheet-title').textContent = noteTitle;
+      document.getElementById('sheet-desc').textContent = noteDesc;
+
+      [1, 2, 3, 4].forEach(id => {
+        const card = document.getElementById(`strat-${id}`);
+        if (activeStrats.includes(id)) {
+          card.classList.add('highlighted');
+          card.classList.remove('dimmed');
+        } else {
+          card.classList.remove('highlighted');
+          card.classList.add('dimmed');
+        }
+      });
+    }
+
+    // =========================================================================
+    // Master Render
+    // =========================================================================
+    function render() {
+      ['accounts', 'credit', 'rewards', 'lifeplan'].forEach(t => {
+        document.getElementById(`nav-${t}`).classList.toggle('active', state.tab === t);
+      });
+
+      const body = document.getElementById('app-body');
+      body.scrollTop = 0;
+
+      if (state.tab === 'accounts') body.innerHTML = renderAccountsTab();
+      else if (state.tab === 'credit') body.innerHTML = renderCreditTab();
+      else if (state.tab === 'rewards') body.innerHTML = renderRewardsTab();
+      else body.innerHTML = renderLifePlanTab();
+
+      updateStrategyPanel();
+    }
+
+    window.onload = function () {
+      render();
+    };
+  </script>
+</body>
+</html>
