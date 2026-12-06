@@ -1167,7 +1167,7 @@
       </div>
 
       <div class="controls-group">
-        <span id="top-age-pill" class="age-pill-top">模擬年齡：28 歲（青年既有客）</span>
+        <span id="top-age-pill" class="age-pill-top">模擬年齡：28 歲</span>
         <button class="util-btn" onclick="openAgeModal()">切換年齡</button>
         <button class="util-btn" onclick="triggerPush()">重新發送推播</button>
         <button id="btn-phone-only" class="util-btn" onclick="togglePhoneOnly()">
@@ -1239,7 +1239,6 @@
             </div>
             <div class="app-header-sub">
               <span>早安，歡迎使用 Mobile Banking</span>
-              <span id="header-segment-tag" style="font-weight:700;color:#fff;">青年既有客</span>
             </div>
           </div>
 
@@ -2142,8 +2141,8 @@
       }
 
       document.getElementById('top-age-pill').textContent = `模擬年齡：${state.age} 歲（${meta.shortLabel}）`;
+      document.getElementById('top-age-pill').textContent = `模擬年齡：${state.age} 歲`;
       document.getElementById('header-age-btn').textContent = `${state.age}歲 ▾`;
-      document.getElementById('header-segment-tag').textContent = meta.shortLabel;
 
       document.getElementById('panel-screen-badge').textContent = tabNames[state.tab];
       document.getElementById('panel-note-title').textContent = noteTitle;
