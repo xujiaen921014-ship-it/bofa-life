@@ -694,6 +694,74 @@
       gap: 6px;
     }
 
+    /* Rewards Benefits Grid & Tier Table */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .benefit-pill {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .benefit-pill-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .benefit-pill-val {
+      font-size: 11.5px;
+      color: var(--bofa-navy);
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .tier-table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      text-align: left;
+      min-width: 320px;
+    }
+
+    .tier-table th, .tier-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+
+    .tier-table th {
+      background: var(--bofa-navy);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .tier-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tier-table tr.current-tier-row {
+      background: #EFF6FF;
+    }
+
+    .tier-table tr.current-tier-row td:first-child {
+      color: var(--bofa-red);
+      font-weight: 800;
+    }
+
     /* Bottom Navigation Bar (Unified 4 Tabs) */
     .app-bottom-nav {
       background: #fff;
@@ -1209,18 +1277,86 @@
 
   <script>
     // =========================================================================
+    // BofA Rewards Official 4-Tier Definitions
+    // =========================================================================
+    const BOFA_TIERS = [
+      {
+        id: 'member',
+        name: 'Member',
+        minBalance: 0,
+        minLabel: '無最低餘額門檻',
+        creditBonus: '+10%',
+        autoLoan: '減 0.10 個百分點',
+        mortgage: '開辦費折抵 US$100',
+        merrillFee: '無折減'
+      },
+      {
+        id: 'preferred_plus',
+        name: 'Preferred Plus',
+        minBalance: 30000,
+        minLabel: 'US$30,000',
+        creditBonus: '+25%',
+        autoLoan: '減 0.25 個百分點',
+        mortgage: '開辦費折抵 US$300',
+        merrillFee: '年費率減 0.10 個百分點'
+      },
+      {
+        id: 'preferred_honors',
+        name: 'Preferred Honors',
+        minBalance: 100000,
+        minLabel: 'US$100,000',
+        creditBonus: '+50%',
+        autoLoan: '減 0.35 個百分點',
+        mortgage: '開辦費折抵 US$600',
+        merrillFee: '年費率減 0.15 個百分點'
+      },
+      {
+        id: 'premier',
+        name: 'Premier',
+        minBalance: 1000000,
+        minLabel: 'US$1,000,000',
+        creditBonus: '+75%',
+        autoLoan: '減 0.50 個百分點',
+        mortgage: '房貸利率最高減 0.375 個百分點',
+        merrillFee: '年費率減 0.15 個百分點'
+      }
+    ];
+
+    // =========================================================================
     // Unified App State (Same UI for all ages; personalization via Push & Slot)
     // =========================================================================
-    function createInitialState() {
+    function randRange(min, max, step = 1) {
+      const steps = Math.floor((max - min) / step);
+      return min + Math.floor(Math.random() * (steps + 1)) * step;
+    }
+
+    function getDefaultBalancesByAge(age) {
+      if (age <= 24) {
+        const checking = randRange(1200, 8800, 50) + randRange(0, 99, 1) / 100;
+        const merrill = Math.random() < 0.35 ? randRange(500, 3000, 100) : 0;
+        return { checking, merrill, slider: 5000 };
+      }
+      if (age <= 34) {
+        const checking = randRange(7500, 26500, 100) + randRange(0, 99, 1) / 100;
+        const merrill = Math.random() < 0.5 ? randRange(1000, 9500, 500) : 0;
+        return { checking, merrill, slider: 10000 };
+      }
+      const checking = randRange(22000, 72000, 500) + randRange(0, 99, 1) / 100;
+      const merrill = randRange(12000, 58000, 1000);
+      return { checking, merrill, slider: 25000 };
+    }
+
+    function createInitialState(age = 28) {
+      const bal = getDefaultBalancesByAge(age);
       return {
-        age: 28,          // User entered age -> determines segment: 'youth_new' (18-24), 'youth_existing' (25-34), 'wealth' (35+)
-        tab: 'accounts',  // 'accounts' | 'credit' | 'rewards' | 'lifeplan'
+        age: age,          // 'youth_new' (18-24), 'youth_existing' (25-34), 'wealth' (35+)
+        tab: 'accounts',   // 'accounts' | 'credit' | 'rewards' | 'lifeplan'
         phoneOnly: false,
 
-        // Unified Account Data
-        checkingBalance: 18000.00,
-        creditBill: 420.50,
-        merrillBalance: 0.00,
+        // Unified Account Data (Randomized 3-Month Combined Average Balance)
+        checkingBalance: bal.checking,
+        creditBill: randRange(180, 1280, 10) + randRange(10, 95, 5) / 100,
+        merrillBalance: bal.merrill,
 
         // Interactive Credit & Payroll Mission State
         selectedCategory: '餐飲（Dining）',
@@ -1230,8 +1366,8 @@
         stage2Done: false,
 
         // Interactive Rewards & Simulator State
-        sliderAum: 10000,
-        cashRewards: 45.50,
+        sliderAum: bal.slider,
+        cashRewards: randRange(22, 115, 1) + randRange(0, 90, 10) / 100,
 
         // Interactive Life Plan & OTO Booking State
         lifeGoals: ['退休規劃'],
@@ -1240,7 +1376,7 @@
       };
     }
 
-    let state = createInitialState();
+    let state = createInitialState(28);
     let pushTimer = null;
     let toastTimer = null;
 
@@ -1253,14 +1389,32 @@
       return 'wealth';
     }
 
+    function getTierStatus(combinedBalance) {
+      let currentIdx = 0;
+      for (let i = BOFA_TIERS.length - 1; i >= 0; i--) {
+        if (combinedBalance >= BOFA_TIERS[i].minBalance) {
+          currentIdx = i;
+          break;
+        }
+      }
+      const current = BOFA_TIERS[currentIdx];
+      const next = currentIdx < BOFA_TIERS.length - 1 ? BOFA_TIERS[currentIdx + 1] : null;
+      const gap = next ? Math.max(0, next.minBalance - combinedBalance) : 0;
+      const pct = next
+        ? Math.min(100, Math.max(4, Math.round(((combinedBalance - current.minBalance) / (next.minBalance - current.minBalance)) * 100)))
+        : 100;
+      return { current, next, gap, pct, combinedBalance };
+    }
+
     function getSegmentMeta() {
       const seg = getSegment();
+      const tierInfo = getTierStatus(state.checkingBalance + state.merrillBalance);
       if (seg === 'youth_new') {
         return {
           label: '青年新客（18–24歲）',
           shortLabel: '青年新客',
           pushTitle: '🎉 Advantage Banking 首份薪轉獎勵',
-          pushBody: '設定 Direct Deposit 單月滿 US$1,000 立即賺 US$20，連續 3 個月＋每月 10 筆消費再拿 US$80！',
+          pushBody: `目前為 ${tierInfo.current.name}（信用卡回饋 +10%）。設定 Direct Deposit 單月滿 US$1,000 賺 US$20，連續 3 個月再拿 US$80！`,
           pushTargetTab: 'credit',
           everydayTag: 'BofA Life × Everyday+｜青年新客專屬',
           everydayTitle: '開啟你的第一份薪轉，最高領 US$100 獎勵',
@@ -1275,11 +1429,11 @@
           label: '青年既有客（25–34歲）',
           shortLabel: '青年既有客',
           pushTitle: '💳 日常消費改刷 Credit，最高享 3% 回饋',
-          pushBody: '偵測到您近期多使用 Debit 消費，綁定 Customized Cash Rewards 至 Apple Pay 並完成薪轉任務最高賺 US$100！',
+          pushBody: `您目前為 ${tierInfo.current.name}，距離 Preferred Plus 還差 ${fmtUSDInt(tierInfo.gap)}。綁定 Apple Pay 與薪轉任務最高賺 US$100！`,
           pushTargetTab: 'credit',
           everydayTag: 'BofA Life × Everyday+｜用卡與薪轉深化',
           everydayTitle: '自選 3% 回饋類別＋Apple Pay 綁定',
-          everydayDesc: '將日常餐飲與網購轉向 BofA Credit，同時參與階段式薪轉任務（US$20＋US$80），加速累積 Rewards 資產。',
+          everydayDesc: '將日常餐飲與網購轉向 BofA Credit，同時參與階段式薪轉任務（US$20＋US$80），加速累積至 Preferred Plus。',
           everydayBtn: '設定 3% 回饋與薪轉任務 →',
           everydayTargetTab: 'credit',
           activeStrats: [2, 3]
@@ -1288,13 +1442,13 @@
       return {
         label: '壯年財富管理族（35歲以上）',
         shortLabel: '壯年財富管理',
-        pushTitle: '📈 BofA + Merrill 資產合併升級 Rewards',
-        pushBody: '距離 Gold Tier 僅差 US$2,000！探索 Life Plan 並享 Merrill 收費管理服務前 6 個月最高 0.15% 費率減免。',
+        pushTitle: '📈 BofA + Merrill 資產合併升級 Preferred Honors',
+        pushBody: `您目前為 ${tierInfo.current.name}，距離 Preferred Honors 還差 ${fmtUSDInt(tierInfo.gap)}！新增 Merrill 管理資產享 6 個月最高 0.15% 費率減免。`,
         pushTargetTab: 'rewards',
         everydayTag: 'BofA Life × Everyday+｜財富管理導流',
-        everydayTitle: '合併計算 BofA 存款與 Merrill 資產，升級會員禮遇',
-        everydayDesc: '透過 Life Plan 檢視財務目標，新增合格管理資產享 6 個月限期管理費率減免，並可預約 Merrill 專員評估。',
-        everydayBtn: '試算會員升級與 6 個月優惠 →',
+        everydayTitle: '合併計算 BofA 存款與 Merrill 資產，邁向 Preferred Honors',
+        everydayDesc: '升級後信用卡回饋加成提升至 +50%、房貸開辦費折抵 US$600，並享 Merrill 管理資產 6 個月限期費率減免。',
+        everydayBtn: '試算升級與 6 個月優惠 →',
         everydayTargetTab: 'rewards',
         activeStrats: [1, 4]
       };
@@ -1331,7 +1485,9 @@
       let val = parseInt(document.getElementById('age-input').value, 10);
       if (isNaN(val) || val < 18) val = 18;
       if (val > 80) val = 80;
-      state.age = val;
+      const keepPhoneOnly = state.phoneOnly;
+      state = createInitialState(val);
+      state.phoneOnly = keepPhoneOnly;
       document.getElementById('age-modal').classList.remove('open');
       render();
       setTimeout(() => triggerPush(), 260);
@@ -1376,8 +1532,7 @@
     function resetDemo() {
       const keepAge = state.age;
       const keepPhoneOnly = state.phoneOnly;
-      state = createInitialState();
-      state.age = keepAge;
+      state = createInitialState(keepAge);
       state.phoneOnly = keepPhoneOnly;
       render();
       showToast('已重置所有互動狀態與試算數據');
@@ -1392,38 +1547,39 @@
     }
 
     // =========================================================================
-    // Interactive Actions Across the 4 Unified Tabs
+    // Interactive Handlers (Credit, Payroll Missions, Rewards, Life Plan & OTO)
     // =========================================================================
     function selectCategory(cat) {
       state.selectedCategory = cat;
       render();
-      showToast(`已選擇 3% 回饋類別：${cat}`);
+      showToast(`已將 3% 回饋類別切換為：${cat}`);
     }
 
     function toggleApplePay() {
       state.applePayBound = !state.applePayBound;
       render();
-      showToast(state.applePayBound ? '已將 Customized Cash Rewards 綁定至 Apple Pay！' : '已取消 Apple Pay 綁定');
+      showToast(state.applePayBound ? '已一鍵綁定 Customized Cash Rewards 至 Apple Pay' : '已解除 Apple Pay 綁定');
     }
 
     function completeStage1() {
       if (state.stage1Done) return;
       state.stage1Done = true;
-      state.checkingBalance += 1000;
+      state.checkingBalance += 20;
       render();
-      showToast('已模擬完成 Direct Deposit（+US$1,000），獲得 US$20！');
+      showToast('🎉 階段一薪轉達標！已入帳 US$20 現金獎勵');
     }
 
     function completeStage2() {
       if (state.stage2Done) return;
-      state.stage2TxCount = 10;
       state.stage2Done = true;
+      state.stage2TxCount = 10;
+      state.checkingBalance += 80;
       render();
-      showToast('已完成 10 筆合格消費，解鎖持續薪轉獎勵 US$80！');
+      showToast('🎉 階段二持續薪轉與 10 筆消費達標！已入帳 US$80 現金獎勵');
     }
 
     function updateAumSlider(val) {
-      state.sliderAum = Number(val);
+      state.sliderAum = parseInt(val, 10) || 5000;
       renderSliderCalculations();
       updateStrategyPanel();
     }
@@ -1438,18 +1594,21 @@
     }
 
     function toggleLifeGoal(goal) {
-      const idx = state.lifeGoals.indexOf(goal);
-      if (idx > -1) state.lifeGoals.splice(idx, 1);
-      else state.lifeGoals.push(goal);
+      if (state.lifeGoals.includes(goal)) {
+        state.lifeGoals = state.lifeGoals.filter(g => g !== goal);
+      } else {
+        state.lifeGoals.push(goal);
+      }
       render();
     }
 
-    function submitOtoBooking(e) {
-      e.preventDefault();
-      state.otoTime = document.getElementById('oto-time').value;
+    function submitOtoBooking(event) {
+      event.preventDefault();
+      const selectEl = document.getElementById('oto-time');
+      if (selectEl) state.otoTime = selectEl.value;
       state.otoBooked = true;
       render();
-      showToast('已預約 Merrill 專員評估，專員將於指定時段聯繫您');
+      showToast('✓ 已確認預約 Merrill 專員一對一諮詢');
     }
 
     function resetOtoBooking() {
@@ -1458,21 +1617,18 @@
     }
 
     // =========================================================================
-    // Tier & 6-Month Fee Waiver Calculation
+    // Tier & 6-Month Fee Waiver Calculation (Official 4-Tier Thresholds)
     // =========================================================================
     function getRewardsCalc(aum) {
       const combined = state.checkingBalance + state.merrillBalance + aum;
-      let tierName = '基礎會員';
-      let bonusText = '距 Gold Tier（US$20,000）差 ' + fmtUSDInt(Math.max(0, 20000 - combined));
-      const progressPct = Math.min(100, Math.round((combined / 50000) * 100));
+      const status = getTierStatus(combined);
+      const currentStatus = getTierStatus(state.checkingBalance + state.merrillBalance);
+      const upgraded = status.current.minBalance > currentStatus.current.minBalance;
 
-      if (combined >= 50000) {
-        tierName = 'Platinum Tier（已解鎖）';
-        bonusText = '+50% 信用卡回饋加成與專屬財富禮遇';
-      } else if (combined >= 20000) {
-        tierName = 'Gold Tier（已解鎖）';
-        bonusText = '+25% 信用卡回饋加成（距 Platinum 差 ' + fmtUSDInt(50000 - combined) + '）';
-      }
+      let tierName = `${status.current.name}${upgraded ? '（成功升級！）' : '（目前等級）'}`;
+      let bonusText = status.next
+        ? `信用卡回饋 ${status.current.creditBonus}｜距 ${status.next.name}（${status.next.minLabel}）還差 ${fmtUSDInt(status.gap)}`
+        : `已達最高等級！享信用卡回饋 ${status.current.creditBonus} 與完整房貸利率優惠`;
 
       let feeDiscount = '0.05 個百分點';
       let feeTierLabel = 'US$5,000 – $9,999';
@@ -1484,7 +1640,16 @@
         feeTierLabel = 'US$10,000 – $19,999';
       }
 
-      return { combined, tierName, bonusText, progressPct, feeDiscount, feeTierLabel };
+      return {
+        combined,
+        tierName,
+        bonusText,
+        progressPct: status.pct,
+        currentTierLabel: status.current.name,
+        nextTierLabel: status.next ? `${status.next.name} (${status.next.minLabel})` : 'Premier (最高等級)',
+        feeDiscount,
+        feeTierLabel
+      };
     }
 
     // =========================================================================
@@ -1507,23 +1672,78 @@
     }
 
     // =========================================================================
-    // Tab 1: Accounts 帳戶 (100% Unified Layout)
+    // Tab 1: Accounts 帳戶 (100% Unified Layout + Prominent Rewards Tier Card)
     // =========================================================================
     function renderAccountsTab() {
-      return `
-        ${renderEverydaySlot()}
+      const combined = state.checkingBalance + state.merrillBalance;
+      const tierInfo = getTierStatus(combined);
+      const t = tierInfo.current;
 
-        <!-- Base Card 1: Advantage Banking Checking -->
+      return `
+        <!-- Account Overview Summary -->
         <div class="card">
           <div class="row-between" style="margin-bottom:4px;">
             <span class="title-sm">Advantage Banking (Checking)</span>
             <span class="text-xs">•••• 4821</span>
           </div>
           <div class="amount-lg">${fmtUSD(state.checkingBalance)}</div>
-          <div class="text-xs" style="margin-top:4px;">日常主要活存與薪轉帳戶</div>
+          <div class="row-between text-xs" style="margin-top:8px;padding-top:8px;border-top:1px solid #F1F5F9;">
+            <span>Merrill 投資帳戶餘額</span>
+            <strong style="color:var(--bofa-navy);">${fmtUSD(state.merrillBalance)}</strong>
+          </div>
         </div>
 
-        <!-- Base Card 2: Customized Cash Rewards Credit Card -->
+        <!-- Prominent BofA Rewards Tier, Upgrade Gap & Current Benefits Card -->
+        <div class="card" style="border:1.5px solid #BFDBFE;background:linear-gradient(180deg,#F5F8FF 0%,#FFFFFF 100%);">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="title-sm">BofA Rewards 會員等級</span>
+            <span class="badge badge-navy">${t.name}</span>
+          </div>
+
+          <div class="row-between text-xs" style="margin-bottom:4px;">
+            <span>近三個月合計平均餘額（存款＋Merrill）</span>
+            <strong style="font-size:13.5px;color:var(--bofa-navy);">${fmtUSDInt(combined)}</strong>
+          </div>
+
+          <div class="progress-track" style="margin:6px 0;">
+            <div class="progress-fill" style="width:${tierInfo.pct}%"></div>
+          </div>
+
+          <div style="font-size:11.5px;font-weight:700;color:var(--bofa-red);margin-bottom:10px;">
+            ${tierInfo.next
+              ? `距離升級至 ${tierInfo.next.name}（${tierInfo.next.minLabel}）還差 ${fmtUSDInt(tierInfo.gap)}`
+              : '🎉 您已達成最高等級 Premier！'}
+          </div>
+
+          <div style="font-size:11.5px;font-weight:700;color:var(--bofa-navy);">您目前享有的會員優惠：</div>
+          <div class="benefits-grid">
+            <div class="benefit-pill">
+              <div class="benefit-pill-label">信用卡回饋加成</div>
+              <div class="benefit-pill-val">${t.creditBonus}</div>
+            </div>
+            <div class="benefit-pill">
+              <div class="benefit-pill-label">車貸利率優惠</div>
+              <div class="benefit-pill-val">${t.autoLoan}</div>
+            </div>
+            <div class="benefit-pill">
+              <div class="benefit-pill-label">房貸優惠</div>
+              <div class="benefit-pill-val">${t.mortgage}</div>
+            </div>
+            <div class="benefit-pill">
+              <div class="benefit-pill-label">Merrill 方案年費率</div>
+              <div class="benefit-pill-val">${t.merrillFee}</div>
+            </div>
+          </div>
+
+          <a href="https://info.bankofamerica.com/en/rewards/bofa-rewards" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top:10px;padding:8px 12px;font-size:11.5px;text-decoration:none;">
+            點擊了解更多優惠 ↗
+          </a>
+        </div>
+
+        <!-- Dynamic Everyday+ Recommendation Card -->
+        ${renderEverydaySlot()}
+
+        <!-- Base Card: Customized Cash Rewards Credit Card -->
         <div class="card">
           <div class="row-between" style="margin-bottom:4px;">
             <span class="title-sm">Customized Cash Rewards</span>
@@ -1536,23 +1756,6 @@
             </div>
             <button class="btn btn-outline" style="width:auto;padding:7px 12px;" onclick="switchTab('credit')">
               查看卡片 →
-            </button>
-          </div>
-        </div>
-
-        <!-- Base Card 3: Merrill Account Overview -->
-        <div class="card">
-          <div class="row-between" style="margin-bottom:4px;">
-            <span class="title-sm">Merrill Account（投資與理財）</span>
-            <span class="badge badge-navy-soft">資產合併計入 Rewards</span>
-          </div>
-          <div class="row-between" style="margin-top:4px;">
-            <div>
-              <div class="text-xs">目前帳戶餘額</div>
-              <div style="font-size:19px;font-weight:800;color:var(--bofa-navy);">${fmtUSD(state.merrillBalance)}</div>
-            </div>
-            <button class="btn btn-outline" style="width:auto;padding:7px 12px;" onclick="switchTab('rewards')">
-              升級試算 →
             </button>
           </div>
         </div>
@@ -1623,15 +1826,56 @@
     }
 
     // =========================================================================
-    // Tab 3: Rewards 權益 (BofA Rewards Dashboard + Slider + Rewards-to-Invest)
+    // Tab 3: Rewards 權益 (4-Tier Table + Upgrade Simulator + Rewards-to-Invest)
     // =========================================================================
     function renderRewardsTab() {
       const calc = getRewardsCalc(state.sliderAum);
+      const currentTier = getTierStatus(state.checkingBalance + state.merrillBalance).current;
       return `
+        <!-- BofA Rewards 4-Tier Comparison Table -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:4px;">
+            <span class="title-sm">BofA Rewards 四個會員等級與優惠</span>
+            <span class="badge badge-navy">${currentTier.name}</span>
+          </div>
+          <div class="text-xs">分級依據：近三個月 BofA 合資格存款與 Merrill 投資帳戶合計平均餘額</div>
+
+          <div class="tier-table-wrap">
+            <table class="tier-table">
+              <thead>
+                <tr>
+                  <th>等級</th>
+                  <th>門檻</th>
+                  <th>刷卡加成</th>
+                  <th>貸款與理財優惠</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${BOFA_TIERS.map(tier => `
+                  <tr class="${tier.id === currentTier.id ? 'current-tier-row' : ''}">
+                    <td><strong>${tier.name}</strong>${tier.id === currentTier.id ? '<br/><span class="badge badge-red-soft" style="margin-top:2px;">目前</span>' : ''}</td>
+                    <td>${tier.minLabel}</td>
+                    <td><strong>${tier.creditBonus}</strong></td>
+                    <td>車貸${tier.autoLoan}<br/>房貸${tier.mortgage}<br/>年費率${tier.merrillFee}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="disclaimer" style="margin-top:8px;">
+            車貸優惠限直接向 BofA 申請；Premier 完整房貸利率優惠須設定 PayPlan 自動扣款；年費率指 Merrill Guided Investing 方案年費率。
+          </div>
+
+          <a href="https://info.bankofamerica.com/en/rewards/bofa-rewards" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top:10px;padding:8px 12px;font-size:11.5px;text-decoration:none;">
+            點擊了解更多優惠 ↗
+          </a>
+        </div>
+
         <!-- BofA Rewards Combined Assets & Tier Upgrade Simulator -->
         <div class="card">
           <div class="row-between" style="margin-bottom:6px;">
-            <span class="title-sm">BofA Rewards 資產合併與升級試算</span>
+            <span class="title-sm">合併資產與升級試算</span>
             <span class="badge badge-navy-soft">存款＋Merrill</span>
           </div>
 
@@ -1666,8 +1910,8 @@
               <div id="sim-progress" class="progress-fill red" style="width:${calc.progressPct}%"></div>
             </div>
             <div class="row-between text-xs" style="margin-bottom:6px;">
-              <span>Gold ($20k)</span>
-              <span>Platinum ($50k)</span>
+              <span id="sim-tier-cur">${calc.currentTierLabel}</span>
+              <span id="sim-tier-next">${calc.nextTierLabel}</span>
             </div>
             <div id="sim-tier-name" style="font-size:13px;font-weight:800;color:var(--bofa-navy);">${calc.tierName}</div>
             <div id="sim-tier-bonus" class="text-xs" style="color:#1E40AF;font-weight:600;">${calc.bonusText}</div>
@@ -1713,6 +1957,8 @@
       elAum.textContent = fmtUSDInt(state.sliderAum);
       document.getElementById('sim-combined').textContent = fmtUSDInt(calc.combined);
       document.getElementById('sim-progress').style.width = calc.progressPct + '%';
+      document.getElementById('sim-tier-cur').textContent = calc.currentTierLabel;
+      document.getElementById('sim-tier-next').textContent = calc.nextTierLabel;
       document.getElementById('sim-tier-name').textContent = calc.tierName;
       document.getElementById('sim-tier-bonus').textContent = calc.bonusText;
       document.getElementById('sim-fee-tier').textContent = '對應級距：' + calc.feeTierLabel;
